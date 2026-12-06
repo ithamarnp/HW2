@@ -1,7 +1,9 @@
 package il.ac.tau.cs.software1.bigram;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -113,7 +115,7 @@ public class BigramModel {
         int [][] ret = new int[vocabulary.length][vocabulary.length];
         BufferedReader reader = new BufferedReader(new FileReader(fileName));
         String line;
-         while ((line = reader.readLine()) != null) {
+        while ((line = reader.readLine()) != null) {
             String[] tokens_line = line.split(" ");
             for (int i=1;i<tokens_line.length;i++){
                 String word = normalizeWord(tokens_line[i]);
@@ -134,7 +136,21 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+        BufferedWriter writer = new BufferedWriter(new FileWriter(fileName + VOC_FILE_SUFFIX));
+        writer.write(mVocabulary.length + " words\n");
+        for (int i=0;i<mVocabulary.length;i++){
+            writer.write(i +"," + mVocabulary[i] + "\n");
+        }
+        writer.close();
+        BufferedWriter countswriter = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX));
+        for (int k=0;k<mBigramCounts.length;k++){
+            for (int j=0;j<mBigramCounts[k].length;j++){
+                if (mBigramCounts[k][j]!=0){            
+                    countswriter.write(k + "," + j + ":" + mBigramCounts[k][j] + "\n");
+                }
+            }
+        }
+        countswriter.close();
     }
 
     /*
