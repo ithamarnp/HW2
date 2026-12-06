@@ -81,36 +81,27 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        String [] tokens = new String[MAX_VOCABULARY_SIZE];
         BufferedReader reader = new BufferedReader(new FileReader(fileName));
         String line;
-        int cur=0;
         int legal =0;
+        String [] legal_tokens = new String[MAX_VOCABULARY_SIZE];
         while ((line = reader.readLine()) != null) {
             String[] tokens_line = line.split(" ");
             for (int i=0;i<tokens_line.length;i++){
-                tokens[i+cur] = normalizeWord(tokens_line[i]);
-                if (tokens[i+cur]!=null){
-                    legal++;
+                String word = normalizeWord(tokens_line[i]);
+                if (word!=null && legal<MAX_VOCABULARY_SIZE){
+                    if (findIndex(legal_tokens, word)==(-1)){
+                        legal_tokens[legal] = word;
+                        legal++;
+                    }
                 }
             }
-            cur+=tokens_line.length;
         }
         reader.close();
-        String [ ] legal_tokens = new String[legal];
-        int k=0;
-        for (int j=0;j<tokens.length;j++){
-            if (tokens[j]!=null && findIndex(legal_tokens,tokens[j])==(-1)){
-                legal_tokens[k] = tokens[j];
-                k++;
-            }
-        }
-        String [] ret = new String[k];
-        for (int l=0;l<k;l++){
+        String [] ret = new String[legal];
+        for (int l=0;l<legal;l++){
             ret[l] = legal_tokens[l];
-        }
-        
-            
+        }    
         return ret;
     }
 
